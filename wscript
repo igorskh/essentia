@@ -72,7 +72,12 @@ def options(ctx):
 
     ctx.add_option('--cross-compile-ios-sim', action='store_true',
                    dest='CROSS_COMPILE_IOS_SIM', default=False,
-                   help='cross-compile for iOS (i386)')
+                   help='cross-compile for iOS (x86_64)')
+
+    ctx.add_option('--cross-compile-ios-sim-arm', action='store_true',
+                   dest='CROSS_COMPILE_IOS_SIM_ARM', default=False,
+                   help='cross-compile for iOS (arm64)')
+
 
     ctx.add_option('--emscripten', action='store_true',
                    dest='EMSCRIPTEN', default=False,
@@ -131,7 +136,8 @@ def configure(ctx):
     # numerical differences between 32/64-bit builds
     # (see https://github.com/MTG/essentia/issues/179)
     if (not ctx.options.EMSCRIPTEN and 
-        not ctx.options.CROSS_COMPILE_ANDROID and 
+        not ctx.options.CROSS_COMPILE_ANDROID and
+        not ctx.options.CROSS_COMPILE_IOS_SIM_ARM and
         not ctx.options.CROSS_COMPILE_IOS and
         not ctx.options.NO_MSSE and
         sys.platform != 'win32' and
@@ -258,29 +264,43 @@ def configure(ctx):
 
     if ctx.options.CROSS_COMPILE_IOS:
         print ("→ Cross-compiling for iOS (ARMv7 and ARM64)")
-        ctx.env.CXXFLAGS += ['-arch', 'armv7']
-        ctx.env.LINKFLAGS += ['-arch', 'armv7']
-        ctx.env.LDFLAGS += ['-arch', 'armv7']
+        # ctx.env.CXXFLAGS += ['-arch', 'armv7']
+        # ctx.env.LINKFLAGS += ['-arch', 'armv7']
+        # ctx.env.LDFLAGS += ['-arch', 'armv7']
         ctx.env.CXXFLAGS += ['-arch', 'arm64']
         ctx.env.LINKFLAGS += ['-arch', 'arm64']
         ctx.env.LDFLAGS += ['-arch', 'armv64']
 
         ctx.env.CXXFLAGS += ['-stdlib=libc++']
-        ctx.env.CXXFLAGS += ['-miphoneos-version-min=5.0']
+        ctx.env.CXXFLAGS += ['-miphoneos-version-min=14.0']
         ctx.env.CXXFLAGS += ['-isysroot', '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk']
         ctx.env.CXXFLAGS += ['-fembed-bitcode']
 
+    if ctx.options.CROSS_COMPILE_IOS_SIM_ARM:
+        print ("→ Cross-compiling for iOS Simulator (arm64)")
+        # ctx.env.CXXFLAGS += ['-arch', 'i386']
+        # ctx.env.LINKFLAGS += ['-arch', 'i386']
+        # ctx.env.LDFLAGS += ['-arch', 'i386']
+        ctx.env.CXXFLAGS += ['-arch', 'arm64']
+        ctx.env.LINKFLAGS += ['-arch', 'arm64']
+        ctx.env.LDFLAGS += ['-arch', 'armv64']
+
+        ctx.env.CXXFLAGS += ['-stdlib=libc++']
+        ctx.env.CXXFLAGS += ['-miphoneos-version-min=14.0']
+        ctx.env.CXXFLAGS += ['-isysroot', '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk']
+        ctx.env.CXXFLAGS += ['-fembed-bitcode']
+        
     if ctx.options.CROSS_COMPILE_IOS_SIM:
-        print ("→ Cross-compiling for iOS Simulator (i386)")
-        ctx.env.CXXFLAGS += ['-arch', 'i386']
-        ctx.env.LINKFLAGS += ['-arch', 'i386']
-        ctx.env.LDFLAGS += ['-arch', 'i386']
+        print ("→ Cross-compiling for iOS Simulator (x86_64)")
+        # ctx.env.CXXFLAGS += ['-arch', 'i386']
+        # ctx.env.LINKFLAGS += ['-arch', 'i386']
+        # ctx.env.LDFLAGS += ['-arch', 'i386']
         ctx.env.CXXFLAGS += ['-arch', 'x86_64']
         ctx.env.LINKFLAGS += ['-arch', 'x86_64']
         ctx.env.LDFLAGS += ['-arch', 'x86_64']
 
         ctx.env.CXXFLAGS += ['-stdlib=libc++']
-        ctx.env.CXXFLAGS += ['-miphoneos-version-min=5.0']
+        ctx.env.CXXFLAGS += ['-miphoneos-version-min=14.0']
         ctx.env.CXXFLAGS += ['-isysroot', '/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk']
 
     # use manually prebuilt dependencies in the case of static examples or mingw cross-build
